@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyMind AI — Your Intelligent Study Companion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Cabinet+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #09090f;
+      --surface: #111120;
+      --surface2: #181830;
+      --border: rgba(120,120,255,0.13);
+      --accent: #6c63ff;
+      --accent2: #00e5ff;
+      --accent3: #ff6584;
+      --text: #e8e8f5;
+      --muted: #7070a0;
+      --glow: rgba(108,99,255,0.35);
+      --glow2: rgba(0,229,255,0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cabinet Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── BG GRID ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 3rem;
+      background: rgba(9,9,15,.75);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.35rem;
+      color: var(--text); letter-spacing: -.02em;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 8px;
+      padding: .55rem 1.3rem; font-size: .9rem;
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-weight: 700; cursor: pointer;
+      transition: box-shadow .2s, transform .15s;
+    }
+    .nav-cta:hover {
+      box-shadow: 0 0 22px var(--glow);
+      transform: translateY(-1px);
+    }
+
+    /* ─── SECTIONS WRAPPER ─── */
+    main { position: relative; z-index: 1; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+    }
+    .hero-blob {
+      position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 400px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(108,99,255,.22) 0%, transparent 70%);
+      filter: blur(40px); pointer-events: none;
+      animation: pulse 5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: .7; transform: translateX(-50%) scale(1); }
+      50%      { opacity: 1;  transform: translateX(-50%) scale(1.08); }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(108,99,255,.12); border: 1px solid rgba(108,99,255,.3);
+      border-radius: 999px; padding: .3rem 1rem;
+      font-size: .78rem; font-family: 'DM Mono', monospace;
+      color: var(--accent2); letter-spacing: .05em;
+      margin-bottom: 1.8rem;
+      animation: fadeUp .7s ease both;
+    }
+    .hero-badge::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 8px var(--accent2);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -.03em;
+      animation: fadeUp .8s .1s ease both;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      margin-top: 1.4rem; max-width: 560px;
+      color: var(--muted); font-size: 1.15rem; line-height: 1.7;
+      animation: fadeUp .8s .2s ease both;
+    }
+    .hero-actions {
+      margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp .8s .35s ease both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9b8eff);
+      color: #fff; border: none; border-radius: 10px;
+      padding: .85rem 2rem; font-size: 1rem;
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 30px var(--glow);
+      transition: transform .15s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 40px var(--glow); }
+    .btn-secondary {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: .85rem 2rem; font-size: 1rem;
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-weight: 600; cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: rgba(108,99,255,.08); }
+
+    .hero-stats {
+      margin-top: 4rem; display: flex; gap: 3rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp .8s .5s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--muted));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { color: var(--muted); font-size: .83rem; margin-top: .2rem; }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .section { padding: 6rem 2rem; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-family: 'DM Mono', monospace; font-size: .75rem;
+      color: var(--accent2); letter-spacing: .12em; text-transform: uppercase;
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; letter-spacing: -.025em; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--muted); font-size: 1.05rem; max-width: 520px; line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    /* ─── TOOLS TABS ─── */
+    .tools-tabs {
+      display: flex; gap: .5rem; margin-bottom: 2rem; flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px;
+      padding: .6rem 1.3rem; font-size: .9rem;
+      font-family: 'Cabinet Grotesk', sans-serif; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .tool-panel { display: none; }
+    .tool-panel.active { display: block; }
+
+    /* ─── NOTES ─── */
+    .notes-grid { display: grid; grid-template-columns: 260px 1fr; gap: 1.2rem; }
+    .notes-list {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: .6rem;
+    }
+    .notes-list-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: .5rem;
+    }
+    .notes-list-title { font-weight: 700; font-size: .95rem; }
+    .btn-icon {
+      background: var(--accent); border: none; color: #fff;
+      width: 28px; height: 28px; border-radius: 7px; cursor: pointer;
+      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      transition: box-shadow .2s;
+    }
+    .btn-icon:hover { box-shadow: 0 0 14px var(--glow); }
+    .note-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 9px; padding: .6rem .85rem; cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .note-item:hover, .note-item.active {
+      border-color: var(--accent); background: rgba(108,99,255,.08);
+    }
+    .note-item-title { font-size: .88rem; font-weight: 600; margin-bottom: .15rem; }
+    .note-item-preview { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notes-editor {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+    }
+    .notes-editor input {
+      background: transparent; border: none; outline: none;
+      font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700;
+      color: var(--text); width: 100%;
+    }
+    .notes-editor input::placeholder { color: var(--muted); }
+    .notes-editor textarea {
+      background: transparent; border: none; outline: none; resize: none;
+      font-family: 'Cabinet Grotesk', sans-serif; font-size: 1rem;
+      color: var(--text); flex: 1; min-height: 300px; line-height: 1.7;
+    }
+    .notes-editor textarea::placeholder { color: var(--muted); }
+    .notes-toolbar {
+      display: flex; gap: .5rem; flex-wrap: wrap; padding-bottom: .8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-btn {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px; padding: .3rem .7rem;
+      font-size: .82rem; cursor: pointer; transition: all .15s;
+      font-family: 'DM Mono', monospace;
+    }
+    .toolbar-btn:hover { color: var(--text); border-color: var(--accent); }
+    .note-tag {
+      display: inline-block; background: rgba(0,229,255,.1);
+      border: 1px solid rgba(0,229,255,.25); color: var(--accent2);
+      border-radius: 999px; font-size: .72rem; padding: .15rem .65rem;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ─── FLASHCARDS ─── */
+    .flashcard-area { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+    .fc-progress-bar {
+      width: 100%; max-width: 600px; height: 4px;
+      background: var(--surface2); border-radius: 2px; overflow: hidden;
+    }
+    .fc-progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px; transition: width .4s ease;
+    }
+    .flashcard-wrap {
+      perspective: 1000px; width: 100%; max-width: 600px; height: 320px; cursor: pointer;
+    }
+    .flashcard {
+      width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4,2,.3,1);
+      position: relative;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2.5rem;
+      text-align: center;
+    }
+    .fc-front { }
+    .fc-back  { transform: rotateY(180deg); background: var(--surface2); }
+    .fc-label {
+      font-family: 'DM Mono', monospace; font-size: .72rem;
+      color: var(--accent2); letter-spacing: .1em; margin-bottom: 1.2rem;
+    }
+    .fc-text {
+      font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1.3;
+    }
+    .fc-hint { color: var(--muted); font-size: .85rem; margin-top: 1rem; }
+    .fc-controls { display: flex; gap: 1rem; }
+    .fc-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: .65rem 1.5rem;
+      font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+    }
+    .fc-btn:hover { border-color: var(--accent); background: rgba(108,99,255,.1); }
+    .fc-btn.know { border-color: #22c55e; color: #22c55e; }
+    .fc-btn.know:hover { background: rgba(34,197,94,.1); }
+    .fc-btn.skip { border-color: var(--accent3); color: var(--accent3); }
+    .fc-btn.skip:hover { background: rgba(255,101,132,.1); }
+    .fc-deck-info { color: var(--muted); font-size: .85rem; font-family: 'DM Mono', monospace; }
+    .fc-add-form {
+      width: 100%; max-width: 600px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem;
+      display: flex; flex-direction: column; gap: .8rem;
+    }
+    .fc-add-form input, .fc-add-form textarea {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: .7rem 1rem; color: var(--text);
+      font-family: 'Cabinet Grotesk', sans-serif; font-size: .95rem;
+      outline: none; transition: border-color .2s;
+    }
+    .fc-add-form input:focus, .fc-add-form textarea:focus { border-color: var(--accent); }
+    .fc-add-form input::placeholder, .fc-add-form textarea::placeholder { color: var(--muted); }
+    .fc-add-form textarea { resize: none; min-height: 70px; }
+
+    /* ─── TIMER ─── */
+    .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+    .timer-modes { display: flex; gap: .6rem; margin-bottom: .5rem; }
+    .mode-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: .5rem 1.2rem;
+      font-family: 'Cabinet Grotesk', sans-serif; font-weight: 600;
+      font-size: .88rem; cursor: pointer; transition: all .2s;
+    }
+    .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .timer-ring-wrap { position: relative; width: 240px; height: 240px; }
+    .timer-ring-wrap svg { position: absolute; inset: 0; }
+    .timer-ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+    .timer-ring-progress {
+      fill: none; stroke: url(#ringGrad); stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 691;
+      stroke-dashoffset: 0;
+      transform: rotate(-90deg); transform-origin: center;
+      transition: stroke-dashoffset .5s linear;
+    }
+    .timer-display {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .timer-time {
+      font-family: 'Syne', sans-serif; font-size: 3.2rem; font-weight: 800;
+      letter-spacing: -.04em; line-height: 1;
+    }
+    .timer-phase { font-size: .8rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: .3rem; letter-spacing: .1em; }
+    .timer-controls { display: flex; gap: 1rem; }
+    .timer-btn {
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .timer-btn:hover { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
+    .timer-btn.start { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 20px var(--glow); }
+    .pomodoro-stats { display: flex; gap: 2rem; }
+    .pomo-stat { text-align: center; }
+    .pomo-stat-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--accent2); }
+    .pomo-stat-label { font-size: .78rem; color: var(--muted); }
+    .session-log {
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem;
+    }
+    .session-log h4 { font-size: .85rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: .8rem; letter-spacing: .06em; }
+    .log-list { display: flex; flex-direction: column; gap: .4rem; max-height: 140px; overflow-y: auto; }
+    .log-item { display: flex; align-items: center; gap: .6rem; font-size: .82rem; }
+    .log-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); flex-shrink: 0; }
+    .log-text { color: var(--muted); }
+    .log-time { margin-left: auto; font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); }
+
+    /* ─── FEATURES GRID ─── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.8rem;
+      transition: border-color .25s, transform .2s, box-shadow .25s;
+    }
+    .feature-card:hover {
+      border-color: var(--accent); transform: translateY(-3px);
+      box-shadow: 0 8px 40px rgba(108,99,255,.12);
+    }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(108,99,255,.15); display: flex; align-items: center;
+      justify-content: center; font-size: 1.3rem; margin-bottom: 1.1rem;
+    }
+    .feature-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: .5rem; }
+    .feature-desc { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem;
+    }
+    .testi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.6rem;
+    }
+    .testi-stars { color: #f59e0b; font-size: .9rem; margin-bottom: .85rem; }
+    .testi-text { color: var(--muted); font-size: .92rem; line-height: 1.65; margin-bottom: 1.2rem; }
+    .testi-author { display: flex; align-items: center; gap: .75rem; }
+    .testi-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .9rem; flex-shrink: 0;
+    }
+    .testi-name { font-weight: 700; font-size: .88rem; }
+    .testi-role { color: var(--muted); font-size: .78rem; }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(108,99,255,.15), rgba(0,229,255,.08));
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 4rem 2rem; text-align: center; margin: 2rem 0;
+    }
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif; font-size: clamp(1.8rem,4vw,3rem);
+      font-weight: 800; letter-spacing: -.025em; margin-bottom: 1rem;
+    }
+    .cta-section p { color: var(--muted); max-width: 480px; margin: 0 auto 2.2rem; line-height: 1.7; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border); padding: 2.5rem 3rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+      color: var(--muted); font-size: .85rem;
+    }
+    .footer-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      color: var(--text); font-size: 1.1rem;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { display: none; }
+      .notes-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.8rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🧠 Study<span>Mind</span></div>
+  <div class="nav-links">
+    <a href="#tools">Tools</a>
+    <a href="#features">Features</a>
+    <a href="#testimonials">Reviews</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Try Free →</button>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-blob"></div>
+    <div class="hero-badge">✦ AI-POWERED STUDY PLATFORM</div>
+    <h1>Study Smarter,<br>Not <span class="grad">Harder</span></h1>
+    <p class="hero-sub">Notes, flashcards, and Pomodoro timer — all in one beautifully designed AI-powered workspace built for focused students.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Open Workspace</button>
+      <button class="btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Learn More</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">12K+</div><div class="stat-label">Active Students</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Retention Rate</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Average Rating</div></div>
+      <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Flashcards Created</div></div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="section" id="tools">
+    <div class="section-inner">
+      <div class="section-label">// Interactive Tools</div>
+      <h2 class="section-title">Everything you need to <span style="color:var(--accent)">focus</span></h2>
+      <p class="section-sub">All three tools work together seamlessly. Notes feed your flashcards, and the timer keeps you on track.</p>
+
+      <div class="tools-tabs">
+        <button class="tab-btn active" onclick="switchTab('notes',this)">📝 Notes</button>
+        <button class="tab-btn" onclick="switchTab('flashcards',this)">🃏 Flashcards</button>
+        <button class="tab-btn" onclick="switchTab('timer',this)">⏱ Study Timer</button>
+      </div>
+
+      <!-- NOTES PANEL -->
+      <div class="tool-panel active" id="tab-notes">
+        <div class="notes-grid">
+          <div class="notes-list">
+            <div class="notes-list-header">
+              <span class="notes-list-title">My Notes</span>
+              <button class="btn-icon" onclick="addNote()" title="New note">+</button>
+            </div>
+            <div id="notesList"></div>
+          </div>
+          <div class="notes-editor">
+            <div class="notes-toolbar">
+              <button class="toolbar-btn" onclick="formatNote('**','**')"><b>B</b></button>
+              <button class="toolbar-btn" onclick="formatNote('*','*')"><i>I</i></button>
+              <button class="toolbar-btn" onclick="formatNote('`','`')">code</button>
+              <button class="toolbar-btn" onclick="formatNote('## ','')">H2</button>
+              <button class="toolbar-btn" onclick="formatNote('- ','')">list</button>
+              <button class="toolbar-btn" onclick="saveCurrentNote()" style="margin-left:auto;color:var(--accent2)">💾 Save</button>
+              <button class="toolbar-btn" onclick="deleteCurrentNote()" style="color:var(--accent3)">🗑 Delete</button>
+            </div>
+            <input id="noteTitle" placeholder="Note title…" oninput="syncNoteTitle()" />
+            <div id="noteTags" style="display:flex;gap:.5rem;flex-wrap:wrap;"></div>
+            <textarea id="noteBody" placeholder="Start writing your notes here… Use markdown for formatting.
+
+You can write anything:
+- Lecture summaries
+- Key definitions
+- Important formulas
+- Revision points" oninput="syncNoteBody()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLASHCARDS PANEL -->
+      <div class="tool-panel" id="tab-flashcards">
+        <div class="flashcard-area">
+          <div class="fc-progress-bar"><div class="fc-progress-fill" id="fcProgress" style="width:0%"></div></div>
+          <div class="flashcard-wrap" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+              <div class="fc-face fc-front">
+                <div class="fc-label">QUESTION</div>
+                <div class="fc-text" id="fcQuestion">What is the Pythagorean Theorem?</div>
+                <div class="fc-hint">Click to reveal answer</div>
+              </div>
+              <div class="fc-face fc-back">
+                <div class="fc-label">ANSWER</div>
+                <div class="fc-text" id="fcAnswer">a² + b² = c², where c is the hypotenuse of a right triangle</div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-deck-info" id="fcDeckInfo">Card 1 of 5 · Mathematics Deck</div>
+          <div class="fc-controls">
+            <button class="fc-btn skip" onclick="rateCard(false)">✗ Review Again</button>
+            <button class="fc-btn" onclick="flipCard()">↩ Flip</button>
+            <button class="fc-btn know" onclick="rateCard(true)">✓ Got It</button>
+          </div>
+          <div class="fc-add-form">
+            <div style="font-size:.85rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;">+ ADD FLASHCARD</div>
+            <input id="fcNewQ" placeholder="Question…" />
+            <textarea id="fcNewA" placeholder="Answer…"></textarea>
+            <button class="btn-primary" style="align-self:flex-end;padding:.6rem 1.4rem;font-size:.9rem" onclick="addFlashcard()">Add Card</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMER PANEL -->
+      <div class="tool-panel" id="tab-timer">
+        <div class="timer-wrap">
+          <div class="timer-modes">
+            <button class="mode-btn active" onclick="setMode(25,5,'Focus',this)">Pomodoro</button>
+            <button class="mode-btn" onclick="setMode(15,0,'Short Break',this)">Short Break</button>
+            <button class="mode-btn" onclick="setMode(30,0,'Long Break',this)">Long Break</button>
+            <button class="mode-btn" onclick="setMode(50,10,'Deep Work',this)">Deep Work</button>
+          </div>
+          <div class="timer-ring-wrap">
+            <svg viewBox="0 0 240 240" width="240" height="240">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6c63ff"/>
+                  <stop offset="100%" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <circle class="timer-ring-bg" cx="120" cy="120" r="110"/>
+              <circle class="timer-ring-progress" id="ringProgress" cx="120" cy="120" r="110"/>
+            </svg>
+            <div class="timer-display">
+              <div class="timer-time" id="timerDisplay">25:00</div>
+              <div class="timer-phase" id="timerPhase">FOCUS</div>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn" onclick="resetTimer()" title="Reset">↺</button>
+            <button class="timer-btn start" id="startStopBtn" onclick="toggleTimer()">▶</button>
+            <button class="timer-btn" onclick="skipPhase()" title="Skip">⏭</button>
+          </div>
+          <div class="pomodoro-stats">
+            <div class="pomo-stat"><div class="pomo-stat-num" id="pomosCompleted">0</div><div class="pomo-stat-label">Sessions Done</div></div>
+            <div class="pomo-stat"><div class="pomo-stat-num" id="totalMinutes">0</div><div class="pomo-stat-label">Minutes Focused</div></div>
+            <div class="pomo-stat"><div class="pomo-stat-num" id="streakCount">0</div><div class="pomo-stat-label">Day Streak</div></div>
+          </div>
+          <div class="session-log">
+            <h4>SESSION LOG</h4>
+            <div class="log-list" id="logList">
+              <div class="log-item"><span class="log-dot" style="background:var(--muted)"></span><span class="log-text" style="font-style:italic">No sessions yet — start the timer!</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-inner">
+      <div class="section-label">// Why StudyMind</div>
+      <h2 class="section-title">Built for <span style="color:var(--accent2)">deep work</span></h2>
+      <p class="section-sub">Every feature is thoughtfully designed to help you retain more, focus better, and study with less friction.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <div class="feature-title">Spaced Repetition</div>
+          <div class="feature-desc">Flashcards use proven SRS algorithms to surface cards at the optimal moment — right before you'd forget them.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Instant Notes</div>
+          <div class="feature-desc">Markdown-supported notes with tagging, search, and instant saving. Capture ideas before they vanish.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🍅</div>
+          <div class="feature-title">Pomodoro Timer</div>
+          <div class="feature-desc">Scientifically-backed work/break intervals to maximize focus and prevent mental fatigue during long sessions.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Progress Tracking</div>
+          <div class="feature-desc">Visual stats for your study streaks, cards mastered, and total focus time — keeping you motivated.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <div class="feature-title">Dark Mode First</div>
+          <div class="feature-desc">Eye-friendly dark interface designed for long study nights. No eye strain, just pure focus.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☁️</div>
+          <div class="feature-title">Works Offline</div>
+          <div class="feature-desc">All your data stays local. Study anywhere — on the train, in the library, without internet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="testimonials">
+    <div class="section-inner">
+      <div class="section-label">// Student Reviews</div>
+      <h2 class="section-title">Loved by <span style="color:var(--accent)">students</span></h2>
+      <p class="section-sub">Hear from the students who've improved their grades with StudyMind.</p>
+      <div class="testimonials-grid">
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"I went from barely passing to top of my class. The spaced repetition flashcards are genuinely magical — I remember everything now."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(108,99,255,.25);color:var(--accent)">AK</div>
+            <div><div class="testi-name">Arjun Kumar</div><div class="testi-role">Engineering Student, IIT</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"The Pomodoro timer completely changed how I study. I'm not procrastinating anymore and actually enjoy my sessions now."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(0,229,255,.15);color:var(--accent2)">SP</div>
+            <div><div class="testi-name">Sneha Patel</div><div class="testi-role">Medical Student, AIIMS</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"The design alone motivates me to open it. Clean, fast, no distractions. My notes have never been more organized."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(255,101,132,.15);color:var(--accent3)">RN</div>
+            <div><div class="testi-name">Rohan Nair</div><div class="testi-role">Law Student, NLS Bangalore</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="cta-section">
+        <h2>Ready to <span style="color:var(--accent)">level up</span> your studies?</h2>
+        <p>Join thousands of students already using StudyMind to ace their exams. It's free, fast, and works on any device.</p>
+        <button class="btn-primary" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Start Studying Now — It's Free</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-logo">🧠 Study<span>Mind</span></div>
+  <div>© 2025 StudyMind. Built with ❤️ for students.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">GitHub</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+// ─── TABS ───
+function switchTab(id, btn) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── NOTES ───
+let notes = [
+  { id: 1, title: 'Physics — Newton\'s Laws', body: '## Newton\'s Laws of Motion\n\n**First Law:** An object at rest stays at rest...\n\n**Second Law:** F = ma\n\n**Third Law:** For every action, there is an equal and opposite reaction.', tags: ['Physics', 'Mechanics'] },
+  { id: 2, title: 'Math — Calculus Basics', body: '## Key Derivatives\n\n- d/dx (xⁿ) = nxⁿ⁻¹\n- d/dx (sin x) = cos x\n- d/dx (eˣ) = eˣ\n- d/dx (ln x) = 1/x', tags: ['Math', 'Calculus'] },
+  { id: 3, title: 'Chemistry — Periodic Table Tips', body: '## Groups to Remember\n\n- Group 1: Alkali Metals (Li, Na, K...)\n- Group 17: Halogens (F, Cl, Br...)\n- Group 18: Noble Gases', tags: ['Chemistry'] },
+];
+let currentNoteId = 1;
+let nextNoteId = 4;
+
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  list.innerHTML = '';
+  notes.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'note-item' + (n.id === currentNoteId ? ' active' : '');
+    div.innerHTML = `<div class="note-item-title">${n.title || 'Untitled'}</div><div class="note-item-preview">${n.body.replace(/[#*`]/g,'').slice(0,55)}…</div>`;
+    div.onclick = () => openNote(n.id);
+    list.appendChild(div);
+  });
+}
+
+function openNote(id) {
+  currentNoteId = id;
+  const n = notes.find(x => x.id === id);
+  document.getElementById('noteTitle').value = n.title;
+  document.getElementById('noteBody').value = n.body;
+  renderTags(n.tags);
+  renderNotes();
+}
+
+function renderTags(tags) {
+  const el = document.getElementById('noteTags');
+  el.innerHTML = tags.map(t => `<span class="note-tag">${t}</span>`).join('');
+}
+
+function syncNoteTitle() { const n = notes.find(x => x.id === currentNoteId); if(n) { n.title = document.getElementById('noteTitle').value; renderNotes(); } }
+function syncNoteBody() { const n = notes.find(x => x.id === currentNoteId); if(n) n.body = document.getElementById('noteBody').value; }
+
+function saveCurrentNote() {
+  syncNoteTitle(); syncNoteBody();
+  const btn = event.target; btn.textContent = '✓ Saved!';
+  setTimeout(() => btn.textContent = '💾 Save', 1500);
+}
+
+function addNote() {
+  const n = { id: nextNoteId++, title: 'New Note', body: '', tags: ['General'] };
+  notes.unshift(n);
+  openNote(n.id);
+}
+
+function deleteCurrentNote() {
+  if(notes.length <= 1) return;
+  notes = notes.filter(x => x.id !== currentNoteId);
+  openNote(notes[0].id);
+}
+
+function formatNote(before, after) {
+  const ta = document.getElementById('noteBody');
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  const selected = ta.value.substring(start, end);
+  ta.value = ta.value.substring(0, start) + before + selected + after + ta.value.substring(end);
+  ta.focus(); ta.selectionStart = start + before.length; ta.selectionEnd = end + before.length;
+  syncNoteBody();
+}
+
+openNote(1); renderNotes();
+
+// ─── FLASHCARDS ───
+let cards = [
+  { q: 'What is the Pythagorean Theorem?', a: 'a² + b² = c², where c is the hypotenuse of a right triangle', known: false },
+  { q: 'What is Newton\'s Second Law?', a: 'F = ma (Force equals mass times acceleration)', known: false },
+  { q: 'What is the formula for the area of a circle?', a: 'A = πr² (pi times radius squared)', known: false },
+  { q: 'What is Ohm\'s Law?', a: 'V = IR (Voltage = Current × Resistance)', known: false },
+  { q: 'What is the speed of light?', a: 'Approximately 3 × 10⁸ meters per second (in a vacuum)', known: false },
+];
+let currentCard = 0;
+let flipped = false;
+
+function renderCard() {
+  const active = cards.filter(c => !c.known);
+  if(active.length === 0) {
+    document.getElementById('fcQuestion').textContent = '🎉 All cards mastered! Add more below.';
+    document.getElementById('fcAnswer').textContent = 'Great job!';
+    document.getElementById('fcDeckInfo').textContent = 'Deck complete!';
+    document.getElementById('fcProgress').style.width = '100%';
+    return;
+  }
+  if(currentCard >= active.length) currentCard = 0;
+  const card = active[currentCard];
+  document.getElementById('fcQuestion').textContent = card.q;
+  document.getElementById('fcAnswer').textContent = card.a;
+  const total = cards.length;
+  const known = cards.filter(c => c.known).length;
+  document.getElementById('fcDeckInfo').textContent = `Card ${currentCard + 1} of ${active.length} · ${known}/${total} Mastered`;
+  document.getElementById('fcProgress').style.width = ((known / total) * 100) + '%';
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped'); flipped = false;
+}
+
+function flipCard() {
+  const fc = document.getElementById('flashcard');
+  flipped = !flipped;
+  fc.classList.toggle('flipped', flipped);
+}
+
+function rateCard(known) {
+  const active = cards.filter(c => !c.known);
+  if(active.length === 0) return;
+  const card = active[currentCard];
+  if(known) card.known = true;
+  else currentCard = (currentCard + 1) % active.filter(c => !c.known).length || 0;
+  currentCard = known ? currentCard : (currentCard + 1);
+  renderCard();
+}
+
+function addFlashcard() {
+  const q = document.getElementById('fcNewQ').value.trim();
+  const a = document.getElementById('fcNewA').value.trim();
+  if(!q || !a) return;
+  cards.push({ q, a, known: false });
+  document.getElementById('fcNewQ').value = '';
+  document.getElementById('fcNewA').value = '';
+  renderCard();
+}
+
+renderCard();
+
+// ─── TIMER ───
+let timerInterval = null;
+let timerRunning = false;
+let totalSeconds = 25 * 60;
+let secondsLeft = totalSeconds;
+let phaseName = 'FOCUS';
+let breakDuration = 5;
+let pomosCompleted = 0;
+let totalMinFocused = 0;
+const CIRCUMFERENCE = 2 * Math.PI * 110; // ~691
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function updateRing() {
+  const frac = secondsLeft / totalSeconds;
+  const offset = CIRCUMFERENCE * (1 - frac);
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+}
+
+function updateDisplay() {
+  document.getElementById('timerDisplay').textContent = formatTime(secondsLeft);
+  updateRing();
+}
+
+function toggleTimer() {
+  if(timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    document.getElementById('startStopBtn').textContent = '▶';
+  } else {
+    timerRunning = true;
+    document.getElementById('startStopBtn').textContent = '⏸';
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateDisplay();
+      if(secondsLeft <= 0) {
+        clearInterval(timerInterval); timerRunning = false;
+        document.getElementById('startStopBtn').textContent = '▶';
+        if(phaseName === 'FOCUS' || phaseName === 'DEEP WORK') {
+          pomosCompleted++;
+          totalMinFocused += Math.floor(totalSeconds / 60);
+          document.getElementById('pomosCompleted').textContent = pomosCompleted;
+          document.getElementById('totalMinutes').textContent = totalMinFocused;
+          addLog('✦ Focus session complete', Math.floor(totalSeconds / 60) + ' min');
+          // auto start break
+          secondsLeft = breakDuration * 60;
+          totalSeconds = secondsLeft;
+          phaseName = 'BREAK';
+          document.getElementById('timerPhase').textContent = phaseName;
+          updateDisplay();
+        } else {
+          secondsLeft = totalSeconds;
+          phaseName = 'FOCUS';
+          document.getElementById('timerPhase').textContent = phaseName;
+          updateDisplay();
+          addLog('☕ Break finished', '');
+        }
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false;
+  secondsLeft = totalSeconds;
+  document.getElementById('startStopBtn').textContent = '▶';
+  document.getElementById('timerPhase').textContent = phaseName;
+  updateDisplay();
+}
+
+function skipPhase() {
+  clearInterval(timerInterval); timerRunning = false;
+  secondsLeft = 0;
+  updateDisplay();
+  // trigger end
+  document.getElementById('startStopBtn').textContent = '▶';
+}
+
+function setMode(focus, brk, label, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  clearInterval(timerInterval); timerRunning = false;
+  totalSeconds = focus * 60; secondsLeft = totalSeconds;
+  breakDuration = brk;
+  phaseName = label.toUpperCase();
+  document.getElementById('timerPhase').textContent = phaseName;
+  document.getElementById('startStopBtn').textContent = '▶';
+  updateDisplay();
+}
+
+function addLog(text, time) {
+  const list = document.getElementById('logList');
+  if(list.children.length === 1 && list.children[0].querySelector('.log-text')?.style.fontStyle === 'italic') list.innerHTML = '';
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'log-item';
+  div.innerHTML = `<span class="log-dot"></span><span class="log-text">${text}</span><span class="log-time">${time ? time + ' · ' : ''}${now}</span>`;
+  list.insertBefore(div, list.firstChild);
+  if(list.children.length > 10) list.removeChild(list.lastChild);
+}
+
+document.getElementById('ringProgress').style.strokeDasharray = CIRCUMFERENCE;
+updateDisplay();
+
+// streak (purely local demo)
+const today = new Date().toDateString();
+const lastStudy = localStorage.getItem('sm_lastStudy');
+let streak = parseInt(localStorage.getItem('sm_streak') || '0');
+if(lastStudy !== today) { streak = lastStudy === new Date(Date.now()-86400000).toDateString() ? streak + 1 : 1; }
+localStorage.setItem('sm_streak', streak); localStorage.setItem('sm_lastStudy', today);
+document.getElementById('streakCount').textContent = streak;
+</script>
+</body>
+</html>
